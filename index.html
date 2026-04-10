@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLÉ — 精選鞋履</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0a0a0a;
+  --white: #fafaf8;
+  --cream: #f5f1eb;
+  --warm-gray: #8a8680;
+  --accent: #b5916a;
+  --accent-light: #d4b08a;
+  --accent-dark: #8a6a4a;
+  --border: rgba(10,10,10,0.12);
+  --red: #c0392b;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Noto Serif TC', serif; background: var(--white); color: var(--black); line-height: 1.6; overflow-x: hidden; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 3rem;
+  background: rgba(250,250,248,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); transition: box-shadow 0.3s;
+}
+.nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 600; letter-spacing: 0.15em; }
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 2.5rem; align-items: center; }
+.nav-links a { font-size: 0.82rem; letter-spacing: 0.12em; color: var(--warm-gray); transition: color 0.2s; }
+.nav-links a:hover { color: var(--black); }
+.nav-actions { display: flex; align-items: center; gap: 1.2rem; }
+.cart-btn { position: relative; width: 42px; height: 42px; border-radius: 50%; background: var(--black); display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+.cart-btn:hover { background: var(--accent); }
+.cart-btn svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 1.8; }
+.cart-count { position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: white; font-size: 10px; font-family: 'Space Mono', monospace; display: none; align-items: center; justify-content: center; }
+.cart-count.visible { display: flex; }
+.line-btn { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.1rem; border: 1px solid var(--border); border-radius: 40px; font-size: 0.78rem; letter-spacing: 0.08em; transition: all 0.2s; }
+.line-btn:hover { background: #00B900; color: white; border-color: #00B900; }
+.admin-link { font-size: 0.75rem; letter-spacing: 0.1em; color: var(--warm-gray); padding: 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: 3px; transition: all 0.2s; }
+.admin-link:hover { color: var(--black); border-color: var(--black); }
+
+/* ── PROMO BANNER ── */
+.promo-banner { background: var(--accent); color: white; text-align: center; padding: 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.15em; }
+
+/* ── HERO CAROUSEL ── */
+.hero-carousel {
+  position: relative;
+  padding-top: 80px;
+  min-height: 100vh;
+  overflow: hidden;
+}
+.carousel-track {
+  display: flex;
+  transition: transform 0.85s cubic-bezier(0.77,0,0.18,1);
+  will-change: transform;
+}
+.carousel-slide {
+  min-width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 80px);
+}
+.slide-left {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 5rem 4rem 5rem 5rem;
+}
+.slide-badge {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: 'Space Mono', monospace; font-size: 0.68rem; letter-spacing: 0.18em;
+  margin-bottom: 2rem;
+}
+.slide-badge::before { content: ''; width: 24px; height: 1px; background: currentColor; }
+.slide-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.8rem, 5vw, 5rem);
+  font-weight: 400; line-height: 1.08;
+  margin-bottom: 1.5rem;
+}
+.slide-title em { font-style: italic; }
+.slide-sub { font-size: 0.88rem; color: var(--warm-gray); line-height: 1.9; max-width: 360px; margin-bottom: 2.5rem; }
+.slide-price-row { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 2.5rem; }
+.slide-price { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600; }
+.slide-price-orig { font-size: 1rem; color: var(--warm-gray); text-decoration: line-through; }
+.slide-ctas { display: flex; gap: 1rem; }
+.btn-primary { padding: 0.9rem 2.2rem; background: var(--black); color: var(--white); font-size: 0.8rem; letter-spacing: 0.12em; border-radius: 2px; transition: background 0.2s; }
+.btn-primary:hover { background: var(--accent); }
+.btn-outline { padding: 0.9rem 2.2rem; border: 1px solid var(--black); color: var(--black); font-size: 0.8rem; letter-spacing: 0.12em; border-radius: 2px; transition: all 0.2s; }
+.btn-outline:hover { background: var(--black); color: var(--white); }
+.slide-right {
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.slide-shoe-wrap {
+  width: 70%; display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.slide-shoe-svg {
+  width: 100%;
+  filter: drop-shadow(0 40px 60px rgba(0,0,0,0.18));
+  transform: rotate(-8deg);
+  transition: transform 0.6s cubic-bezier(0.23,1,0.32,1);
+}
+.carousel-slide:hover .slide-shoe-svg { transform: rotate(-3deg) scale(1.04); }
+.slide-tag {
+  position: absolute; background: white; border-radius: 8px;
+  padding: 0.75rem 1.1rem; font-size: 0.78rem;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+.slide-tag.t1 { top: 15%; left: 5%; }
+.slide-tag.t2 { bottom: 18%; right: 5%; }
+.stag-label { font-size: 0.65rem; color: var(--warm-gray); letter-spacing: 0.1em; margin-bottom: 0.15rem; }
+.stag-val { font-weight: 500; }
+
+/* Carousel controls */
+.carousel-nav {
+  position: absolute; bottom: 2.5rem; left: 5rem;
+  display: flex; align-items: center; gap: 1.5rem; z-index: 10;
+}
+.carousel-dots { display: flex; gap: 0.5rem; }
+.c-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border); border: 1px solid var(--warm-gray);
+  transition: all 0.3s; cursor: pointer;
+}
+.c-dot.active { width: 24px; border-radius: 3px; background: var(--black); border-color: var(--black); }
+.carousel-arrows { display: flex; gap: 0.6rem; }
+.c-arrow {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--border); color: var(--black);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; transition: all 0.2s;
+}
+.c-arrow:hover { background: var(--black); color: white; border-color: var(--black); }
+.carousel-counter {
+  font-family: 'Space Mono', monospace; font-size: 0.72rem;
+  color: var(--warm-gray); letter-spacing: 0.1em;
+}
+.carousel-progress {
+  position: absolute; bottom: 0; left: 0;
+  height: 3px; background: var(--accent);
+  transition: width 0.1s linear;
+}
+
+/* ── NEW ARRIVALS STRIP ── */
+.new-strip {
+  padding: 4rem 5rem;
+  border-bottom: 1px solid var(--border);
+}
+.strip-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; }
+.strip-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 400; }
+.strip-link { font-size: 0.78rem; letter-spacing: 0.1em; color: var(--warm-gray); display: flex; align-items: center; gap: 0.4rem; }
+.strip-link:hover { color: var(--black); }
+.strip-scroll { display: flex; gap: 1.8rem; overflow-x: auto; padding-bottom: 1rem; scroll-snap-type: x mandatory; }
+.strip-scroll::-webkit-scrollbar { height: 2px; }
+.strip-scroll::-webkit-scrollbar-thumb { background: var(--accent); }
+.strip-card {
+  flex-shrink: 0; width: 240px; scroll-snap-align: start;
+  cursor: pointer; transition: transform 0.3s cubic-bezier(0.23,1,0.32,1);
+}
+.strip-card:hover { transform: translateY(-5px); }
+.strip-img {
+  width: 100%; aspect-ratio: 1;
+  background: var(--cream); border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 0.9rem; overflow: hidden; position: relative;
+}
+.strip-img svg { transition: transform 0.4s cubic-bezier(0.23,1,0.32,1); }
+.strip-card:hover .strip-img svg { transform: scale(1.07) rotate(-4deg); }
+.strip-new-badge { position: absolute; top: 8px; right: 8px; background: var(--accent); color: white; font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.06em; padding: 0.25rem 0.55rem; border-radius: 2px; }
+.strip-name { font-size: 0.88rem; font-weight: 500; margin-bottom: 0.2rem; }
+.strip-brand { font-size: 0.72rem; color: var(--warm-gray); margin-bottom: 0.5rem; letter-spacing: 0.06em; }
+.strip-price { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; }
+
+/* ── AI SECTION ── */
+.ai-section { padding: 6rem 5rem; background: var(--black); color: var(--white); display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+.ai-label { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; color: var(--accent); margin-bottom: 1.5rem; }
+.ai-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3.5vw, 3.5rem); font-weight: 400; line-height: 1.15; margin-bottom: 1.5rem; }
+.ai-desc { font-size: 0.9rem; color: rgba(250,250,248,0.6); line-height: 1.9; margin-bottom: 2.5rem; }
+.ai-features { display: flex; flex-direction: column; gap: 1rem; }
+.ai-feature { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border: 1px solid rgba(250,250,248,0.1); border-radius: 4px; }
+.ai-feature-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ai-feature-icon svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2; }
+.ai-feature-text { font-size: 0.88rem; color: rgba(250,250,248,0.8); }
+.ai-demo-box { border: 1px solid rgba(250,250,248,0.15); border-radius: 8px; overflow: hidden; }
+.ai-demo-header { padding: 1rem 1.5rem; background: rgba(250,250,248,0.05); border-bottom: 1px solid rgba(250,250,248,0.1); font-family: 'Space Mono', monospace; font-size: 0.75rem; color: rgba(250,250,248,0.5); display: flex; align-items: center; gap: 0.5rem; }
+.demo-dot { width: 8px; height: 8px; border-radius: 50%; }
+.d1{background:#ff5f57}.d2{background:#febc2e}.d3{background:#28c840}
+.ai-upload-area { padding: 3rem 2rem; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; cursor: pointer; transition: background 0.2s; min-height: 280px; justify-content: center; }
+.ai-upload-area:hover { background: rgba(250,250,248,0.03); }
+.upload-text { font-size: 0.9rem; color: rgba(250,250,248,0.5); }
+.upload-text strong { color: var(--accent); display: block; font-size: 1rem; margin-bottom: 0.3rem; font-weight: 400; }
+#ai-file-input { display: none; }
+.ai-result { display: none; padding: 1.5rem; }
+.ai-result.show { display: block; }
+.ai-result-item { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid rgba(250,250,248,0.08); font-size: 0.85rem; }
+.ai-result-label { color: rgba(250,250,248,0.5); }
+.ai-result-val { color: var(--accent-light); font-family: 'Space Mono', monospace; }
+.ai-match-btn { width: 100%; margin-top: 1.2rem; padding: 0.9rem; background: var(--accent); color: white; font-size: 0.82rem; letter-spacing: 0.1em; border-radius: 4px; transition: background 0.2s; }
+.ai-match-btn:hover { background: var(--accent-dark); }
+
+/* ── PRODUCTS ── */
+.products-section { padding: 5rem; }
+.section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 3rem; }
+.section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3vw, 3rem); font-weight: 400; }
+.section-count { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--warm-gray); letter-spacing: 0.1em; }
+.filters { display: flex; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.filter-chip { padding: 0.5rem 1.3rem; border: 1px solid var(--border); border-radius: 40px; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--warm-gray); transition: all 0.2s; background: transparent; }
+.filter-chip:hover { border-color: var(--black); color: var(--black); }
+.filter-chip.active { background: var(--black); color: var(--white); border-color: var(--black); }
+.size-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+.size-chip { width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--warm-gray); transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+.size-chip:hover { border-color: var(--black); color: var(--black); }
+.size-chip.active { background: var(--black); color: white; border-color: var(--black); }
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2.5rem; }
+.product-card { cursor: pointer; transition: transform 0.3s cubic-bezier(0.23,1,0.32,1); }
+.product-card:hover { transform: translateY(-6px); }
+.product-img-wrap { aspect-ratio: 4/3; background: var(--cream); border-radius: 4px; overflow: hidden; position: relative; margin-bottom: 1.2rem; display: flex; align-items: center; justify-content: center; }
+.product-img-wrap svg { transition: transform 0.5s cubic-bezier(0.23,1,0.32,1); }
+.product-card:hover .product-img-wrap svg { transform: scale(1.06) rotate(-3deg); }
+.product-badge { position: absolute; top: 12px; left: 12px; padding: 0.3rem 0.7rem; font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.05em; border-radius: 2px; }
+.badge-new { background: var(--black); color: white; }
+.badge-sale { background: var(--red); color: white; }
+.badge-limited { background: var(--accent); color: white; }
+.product-quick { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 0.5rem; opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+.product-card:hover .product-quick { opacity: 1; }
+.quick-btn { padding: 0.45rem 0.9rem; background: white; border: 1px solid var(--border); border-radius: 40px; font-size: 0.7rem; letter-spacing: 0.06em; transition: all 0.2s; }
+.quick-btn:hover { background: var(--black); color: white; border-color: var(--black); }
+.product-name { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.3rem; }
+.product-meta { font-size: 0.8rem; color: var(--warm-gray); margin-bottom: 0.8rem; letter-spacing: 0.05em; }
+.product-footer { display: flex; align-items: center; justify-content: space-between; }
+.product-price { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; }
+.product-price .original { font-size: 0.9rem; color: var(--warm-gray); text-decoration: line-through; margin-left: 0.4rem; }
+.sizes-row { display: flex; gap: 0.3rem; margin-top: 0.6rem; }
+.size-dot { width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 2px; font-size: 0.6rem; font-family: 'Space Mono', monospace; display: flex; align-items: center; justify-content: center; color: var(--warm-gray); }
+.size-dot.out { opacity: 0.3; text-decoration: line-through; }
+.add-cart-mini { width: 34px; height: 34px; border-radius: 50%; background: var(--black); color: white; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+.add-cart-mini:hover { background: var(--accent); }
+
+/* ── PRODUCT MODAL ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.modal-overlay.open { display: flex; }
+.product-modal { background: var(--white); width: min(900px, 95vw); max-height: 90vh; border-radius: 4px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.modal-img-side { background: var(--cream); display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.modal-info-side { padding: 2.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1.2rem; }
+.modal-close { position: absolute; top: 1rem; right: 1rem; width: 36px; height: 36px; background: white; border-radius: 50%; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; z-index: 10; }
+.modal-brand { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; color: var(--warm-gray); }
+.modal-name { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; line-height: 1.2; }
+.modal-price { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; color: var(--accent-dark); }
+.modal-divider { height: 1px; background: var(--border); }
+.modal-section-title { font-size: 0.75rem; letter-spacing: 0.12em; color: var(--warm-gray); margin-bottom: 0.6rem; }
+.size-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.size-opt { min-width: 48px; height: 40px; padding: 0 0.5rem; border: 1px solid var(--border); border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; transition: all 0.15s; color: var(--black); }
+.size-opt:hover:not(.sold-out) { border-color: var(--black); }
+.size-opt.selected { background: var(--black); color: white; border-color: var(--black); }
+.size-opt.sold-out { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; }
+.qty-ctrl { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; width: fit-content; }
+.qty-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; transition: background 0.15s; }
+.qty-btn:hover { background: var(--cream); }
+.qty-val { width: 40px; text-align: center; font-family: 'Space Mono', monospace; font-size: 0.9rem; border-left: 1px solid var(--border); border-right: 1px solid var(--border); height: 36px; line-height: 36px; }
+.modal-add-cart { width: 100%; padding: 1rem; background: var(--black); color: white; font-size: 0.85rem; letter-spacing: 0.12em; border-radius: 4px; transition: background 0.2s; }
+.modal-add-cart:hover { background: var(--accent); }
+.modal-line-btn { width: 100%; padding: 1rem; border: 1px solid #00B900; color: #00B900; font-size: 0.85rem; letter-spacing: 0.1em; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.2s; }
+.modal-line-btn:hover { background: #00B900; color: white; }
+.modal-desc { font-size: 0.88rem; color: var(--warm-gray); line-height: 1.9; }
+.modal-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; }
+.spec-item { font-size: 0.82rem; }
+.spec-key { color: var(--warm-gray); margin-bottom: 0.15rem; }
+.spec-val { font-weight: 500; }
+
+/* ── CART SIDEBAR ── */
+.cart-sidebar { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); background: var(--white); box-shadow: -10px 0 60px rgba(0,0,0,0.12); z-index: 3000; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.23,1,0.32,1); display: flex; flex-direction: column; }
+.cart-sidebar.open { transform: translateX(0); }
+.cart-header { padding: 1.5rem 1.8rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.cart-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; }
+.cart-close { font-size: 1.4rem; transition: opacity 0.2s; }
+.cart-close:hover { opacity: 0.5; }
+.cart-items { flex: 1; overflow-y: auto; padding: 1.5rem 1.8rem; display: flex; flex-direction: column; gap: 1.2rem; }
+.cart-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: var(--warm-gray); font-size: 0.9rem; padding: 3rem; }
+.cart-empty svg { width: 48px; height: 48px; opacity: 0.3; stroke: currentColor; fill: none; stroke-width: 1.2; }
+.cart-item { display: flex; gap: 1rem; align-items: flex-start; }
+.cart-item-img { width: 75px; height: 60px; background: var(--cream); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-size: 0.88rem; font-weight: 500; margin-bottom: 0.2rem; }
+.cart-item-meta { font-size: 0.75rem; color: var(--warm-gray); margin-bottom: 0.5rem; }
+.cart-item-row { display: flex; align-items: center; justify-content: space-between; }
+.cart-item-price { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; }
+.cart-item-remove { font-size: 0.75rem; color: var(--warm-gray); text-decoration: underline; }
+.cart-footer { padding: 1.5rem 1.8rem; border-top: 1px solid var(--border); }
+.cart-total-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.2rem; }
+.cart-total-label { font-size: 0.82rem; letter-spacing: 0.08em; color: var(--warm-gray); }
+.cart-total-val { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 600; }
+.checkout-btn { width: 100%; padding: 1.1rem; background: var(--black); color: white; font-size: 0.85rem; letter-spacing: 0.12em; border-radius: 4px; margin-bottom: 0.8rem; transition: background 0.2s; }
+.checkout-btn:hover { background: var(--accent); }
+.line-checkout-btn { width: 100%; padding: 1rem; border: 1px solid #00B900; color: #00B900; font-size: 0.82rem; letter-spacing: 0.1em; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.2s; }
+.line-checkout-btn:hover { background: #00B900; color: white; }
+
+/* ── FOOTER ── */
+footer { padding: 4rem 5rem 2rem; border-top: 1px solid var(--border); display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; }
+.footer-brand { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; margin-bottom: 1rem; }
+.footer-brand span { color: var(--accent); }
+.footer-desc { font-size: 0.85rem; color: var(--warm-gray); line-height: 1.9; }
+.footer-col-title { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; margin-bottom: 1.2rem; }
+.footer-links { display: flex; flex-direction: column; gap: 0.7rem; }
+.footer-links a { font-size: 0.85rem; color: var(--warm-gray); transition: color 0.2s; }
+.footer-links a:hover { color: var(--black); }
+.footer-bottom { padding: 1.5rem 5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--warm-gray); }
+
+/* ── TOAST ── */
+.toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--black); color: white; padding: 0.9rem 1.8rem; border-radius: 40px; font-size: 0.85rem; letter-spacing: 0.05em; opacity: 0; transition: all 0.3s; z-index: 9999; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .carousel-slide { grid-template-columns: 1fr; }
+  .slide-right { display: none; }
+  .slide-left { padding: 3rem 2rem; }
+  .carousel-nav { left: 2rem; bottom: 1.5rem; }
+  .ai-section { grid-template-columns: 1fr; padding: 4rem 2rem; }
+  .products-section { padding: 3rem 2rem; }
+  .new-strip { padding: 3rem 2rem; }
+  .product-modal { grid-template-columns: 1fr; }
+  .modal-img-side { display: none; }
+  footer { grid-template-columns: 1fr 1fr; padding: 3rem 2rem 1.5rem; }
+  .footer-bottom { padding: 1rem 2rem; flex-direction: column; gap: 0.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="promo-banner">免運費優惠：全館滿 $2,000 免運 · 限時活動</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">SÓL<span>É</span></div>
+  <div class="nav-links">
+    <a href="#" onclick="filterCategory('全部')">全部商品</a>
+    <a href="#" onclick="filterCategory('運動')">運動鞋</a>
+    <a href="#" onclick="filterCategory('皮鞋')">皮鞋</a>
+    <a href="#" onclick="filterCategory('靴子')">靴子</a>
+    <a href="#" onclick="filterCategory('涼鞋')">涼鞋</a>
+    <a href="#" onclick="document.getElementById('aiSection').scrollIntoView({behavior:'smooth'})">AI 辨識</a>
+  </div>
+  <div class="nav-actions">
+    <a href="admin.html" class="admin-link" target="_blank">管理後台</a>
+    <a href="https://line.me/ti/p/~your_line_id" target="_blank" class="line-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 10.5C21.5 6.36 17.64 3 12.78 3C7.54 3 3 6.36 3 10.5c0 3.96 3.36 7.2 7.92 7.68-.3 1.08-.66 2.7-.72 3.12-.06.54.42.54.6.42.12-.06 2.1-1.44 2.88-1.98.6.06 1.2.12 1.86.12C21.64 19.86 24 15.9 21.5 10.5z"/></svg>
+      LINE 詢問
+    </a>
+    <button class="cart-btn" onclick="toggleCart()">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO CAROUSEL -->
+<section class="hero-carousel" id="heroCarousel">
+  <div class="carousel-track" id="carouselTrack"></div>
+  <div class="carousel-nav">
+    <div class="carousel-dots" id="carouselDots"></div>
+    <div class="carousel-counter" id="carouselCounter">01 / 05</div>
+    <div class="carousel-arrows">
+      <button class="c-arrow" onclick="carouselPrev()">←</button>
+      <button class="c-arrow" onclick="carouselNext()">→</button>
+    </div>
+  </div>
+  <div class="carousel-progress" id="carouselProgress"></div>
+</section>
+
+<!-- NEW ARRIVALS STRIP -->
+<section class="new-strip">
+  <div class="strip-header">
+    <h2 class="strip-title">最新到貨</h2>
+    <a href="#" class="strip-link" onclick="filterCategory('全部');document.getElementById('productsSection').scrollIntoView({behavior:'smooth'});return false">查看全部 →</a>
+  </div>
+  <div class="strip-scroll" id="newArrivalsStrip"></div>
+</section>
+
+<!-- AI SECTION -->
+<section class="ai-section" id="aiSection">
+  <div>
+    <div class="ai-label">AI 智慧辨識</div>
+    <h2 class="ai-title">拍照上傳<br>立即找到<br>相似款式</h2>
+    <p class="ai-desc">使用先進的圖像辨識技術，只需上傳鞋子照片，系統自動分析型號、品牌、尺寸範圍，並從商品庫中找出最相近的款式。</p>
+    <div class="ai-features">
+      <div class="ai-feature"><div class="ai-feature-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><span class="ai-feature-text">自動辨識品牌、型號與配色</span></div>
+      <div class="ai-feature"><div class="ai-feature-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div><span class="ai-feature-text">推薦庫存內相似款式</span></div>
+      <div class="ai-feature"><div class="ai-feature-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><span class="ai-feature-text">分析適合尺寸與適用場合</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="ai-demo-box">
+      <div class="ai-demo-header"><span class="demo-dot d1"></span><span class="demo-dot d2"></span><span class="demo-dot d3"></span><span style="margin-left:0.5rem">SOLÉ AI 辨識系統</span></div>
+      <div class="ai-upload-area" id="aiUploadArea" onclick="document.getElementById('ai-file-input').click()">
+        <svg width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="rgba(250,250,248,0.4)" stroke-width="1.5"><rect x="6" y="10" width="36" height="28" rx="3"/><circle cx="18" cy="22" r="4"/><path d="M6 32l10-8 8 6 6-5 12 9"/></svg>
+        <div class="upload-text"><strong>點擊或拖曳上傳鞋子照片</strong>支援 JPG、PNG、WEBP，最大 10MB</div>
+        <div style="font-size:0.72rem;color:rgba(250,250,248,0.3);font-family:'Space Mono',monospace">使用 Claude AI 即時分析</div>
+      </div>
+      <input type="file" id="ai-file-input" accept="image/*" onchange="handleAIUpload(this)">
+      <div class="ai-result" id="aiResult">
+        <div class="ai-result-item"><span class="ai-result-label">辨識品牌</span><span class="ai-result-val" id="res-brand">—</span></div>
+        <div class="ai-result-item"><span class="ai-result-label">推測型號</span><span class="ai-result-val" id="res-model">—</span></div>
+        <div class="ai-result-item"><span class="ai-result-label">鞋款類型</span><span class="ai-result-val" id="res-type">—</span></div>
+        <div class="ai-result-item"><span class="ai-result-label">主要色系</span><span class="ai-result-val" id="res-color">—</span></div>
+        <div class="ai-result-item"><span class="ai-result-label">建議尺寸範圍</span><span class="ai-result-val" id="res-size">—</span></div>
+        <button class="ai-match-btn" id="aiMatchBtn">查看相似款式</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="productsSection">
+  <div class="section-header">
+    <h2 class="section-title">精選商品</h2>
+    <span class="section-count" id="productCount">共 8 件商品</span>
+  </div>
+  <div class="filters" id="categoryFilters">
+    <button class="filter-chip active" onclick="filterCategory('全部')">全部</button>
+    <button class="filter-chip" onclick="filterCategory('運動')">運動鞋</button>
+    <button class="filter-chip" onclick="filterCategory('皮鞋')">皮鞋</button>
+    <button class="filter-chip" onclick="filterCategory('靴子')">靴子</button>
+    <button class="filter-chip" onclick="filterCategory('涼鞋')">涼鞋</button>
+    <button class="filter-chip" onclick="filterCategory('休閒')">休閒鞋</button>
+  </div>
+  <div style="margin-bottom:0.6rem;font-size:0.75rem;letter-spacing:0.12em;color:var(--warm-gray)">依尺寸篩選</div>
+  <div class="size-filters">
+    <button class="size-chip" onclick="filterSize(this,'36')">36</button>
+    <button class="size-chip" onclick="filterSize(this,'37')">37</button>
+    <button class="size-chip" onclick="filterSize(this,'38')">38</button>
+    <button class="size-chip" onclick="filterSize(this,'39')">39</button>
+    <button class="size-chip" onclick="filterSize(this,'40')">40</button>
+    <button class="size-chip" onclick="filterSize(this,'41')">41</button>
+    <button class="size-chip" onclick="filterSize(this,'42')">42</button>
+    <button class="size-chip" onclick="filterSize(this,'43')">43</button>
+    <button class="size-chip" onclick="filterSize(this,'44')">44</button>
+    <button class="size-chip" onclick="filterSize(this,'45')">45</button>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<footer>
+  <div><div class="footer-brand">SÓL<span>É</span></div><p class="footer-desc">嚴選來自世界各地的精品鞋履，<br>為您的每一步注入風格與品味。</p></div>
+  <div><div class="footer-col-title">商店資訊</div><div class="footer-links"><a href="#">關於我們</a><a href="#">購物說明</a><a href="#">尺寸指南</a><a href="#">退換貨政策</a></div></div>
+  <div><div class="footer-col-title">顧客服務</div><div class="footer-links"><a href="https://line.me" target="_blank">LINE 聯絡</a><a href="#">常見問題</a><a href="#">運送說明</a><a href="#">門市據點</a></div></div>
+  <div><div class="footer-col-title">帳戶</div><div class="footer-links"><a href="#">我的訂單</a><a href="#">願望清單</a><a href="admin.html" target="_blank">管理後台</a></div></div>
+</footer>
+<div class="footer-bottom"><span>© 2025 SOLÉ 精選鞋履。保留一切權利。</span><span>隱私政策 · 使用條款</span></div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="productModal" onclick="if(event.target===this)closeModal()">
+  <div class="product-modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-img-side" id="modalImgSide"></div>
+    <div class="modal-info-side" id="modalInfoSide"></div>
+  </div>
+</div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header"><h3 class="cart-title">購物車</h3><button class="cart-close" onclick="toggleCart()">✕</button></div>
+  <div id="cartContent"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total-row"><span class="cart-total-label">合計金額</span><span class="cart-total-val" id="cartTotal">NT$0</span></div>
+    <button class="checkout-btn" onclick="showToast('結帳功能 — 請串接金流系統')">立即結帳</button>
+    <a href="https://line.me/ti/p/~your_line_id" target="_blank" class="line-checkout-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#00B900"><path d="M21.5 10.5C21.5 6.36 17.64 3 12.78 3C7.54 3 3 6.36 3 10.5c0 3.96 3.36 7.2 7.92 7.68-.3 1.08-.66 2.7-.72 3.12-.06.54.42.54.6.42.12-.06 2.1-1.44 2.88-1.98.6.06 1.2.12 1.86.12C21.64 19.86 24 15.9 21.5 10.5z"/></svg>
+      透過 LINE 詢問訂購
+    </a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const products = [
+  {id:1,name:'Classic Runner Pro',brand:'SOLÉ SPORT',category:'運動',price:3980,sale:null,badge:'new',isNew:true,color:'黑白配色',desc:'採用高彈力中底技術，提供全天候舒適支撐。透氣網布鞋面，適合慢跑、健身、日常穿著。',sizes:['38','39','40','41','42','43','44'],soldOut:['41'],specs:{材質:'透氣網布',中底:'發泡EVA',外底:'橡膠',適用場合:'運動 / 日常'},color_code:'#1a1a1a'},
+  {id:2,name:'Milano Derby',brand:'SOLÉ CLASSIC',category:'皮鞋',price:5800,sale:null,badge:'limited',isNew:true,color:'深棕色',desc:'義大利小牛皮面料，手工縫製大底，經典德比鞋款。適合商務正式場合，也可搭配休閒西裝。',sizes:['39','40','41','42','43','44'],soldOut:[],specs:{材質:'義大利小牛皮',內裡:'豬皮',大底:'橡膠皮底',適用場合:'商務 / 正式'},color_code:'#5c3a1e'},
+  {id:3,name:'Urban Boot',brand:'SOLÉ URBAN',category:'靴子',price:6800,sale:5800,badge:'sale',isNew:false,color:'消光黑',desc:'切爾西靴設計，高彈力側邊鬆緊帶方便穿脫。防水處理牛皮材質，耐磨橡膠大底適合各種地形。',sizes:['40','41','42','43','44','45'],soldOut:['40','45'],specs:{材質:'防水牛皮',內裡:'羊毛',大底:'Vibram橡膠',適用場合:'日常 / 戶外'},color_code:'#2c2c2c'},
+  {id:4,name:'Summer Slide',brand:'SOLÉ CASUAL',category:'涼鞋',price:1480,sale:null,badge:null,isNew:false,color:'奶白色',desc:'極簡設計單帶涼鞋，軟木填充中底完美貼合腳型。EVA泡棉大底輕量舒適，夏季必備款式。',sizes:['36','37','38','39','40','41'],soldOut:[],specs:{材質:'PU皮革',中底:'軟木',外底:'EVA',適用場合:'休閒 / 海邊'},color_code:'#e8e0d0'},
+  {id:5,name:'Retro Jogger',brand:'SOLÉ SPORT',category:'運動',price:4200,sale:null,badge:'new',isNew:true,color:'復古米白',desc:'復古慢跑鞋設計，皮革與網布混搭鞋面，厚底中底設計提升整體視覺比例，潮流感十足。',sizes:['37','38','39','40','41','42','43'],soldOut:['37'],specs:{材質:'皮革/網布',中底:'加厚EVA',外底:'橡膠',適用場合:'街頭 / 休閒'},color_code:'#c4a882'},
+  {id:6,name:'Loafer Classic',brand:'SOLÉ CLASSIC',category:'皮鞋',price:4500,sale:null,badge:null,isNew:true,color:'酒紅色',desc:'經典便士樂福鞋，全粒面牛皮材質，手工馬蹄形縫線裝飾。無需繫帶，輕鬆穿搭各種場合。',sizes:['38','39','40','41','42','43'],soldOut:[],specs:{材質:'全粒面牛皮',內裡:'豬皮',大底:'皮革',適用場合:'商務休閒'},color_code:'#6b2d2d'},
+  {id:7,name:'Desert Chukka',brand:'SOLÉ URBAN',category:'靴子',price:5200,sale:null,badge:null,isNew:false,color:'沙漠棕',desc:'Desert Chukka經典沙漠靴，天然磨砂革材質越穿越有型，橡膠大底防滑耐磨，三眼繫帶設計復古耐看。',sizes:['40','41','42','43','44'],soldOut:['44'],specs:{材質:'磨砂牛革',內裡:'棉布',大底:'Crepe橡膠',適用場合:'休閒 / 日常'},color_code:'#c4956a'},
+  {id:8,name:'Sport Sandal Pro',brand:'SOLÉ SPORT',category:'涼鞋',price:2200,sale:1800,badge:'sale',isNew:false,color:'橄欖綠',desc:'戶外運動涼鞋，多點調整魔鬼氈固定系統，Contour Plus腳床符合人體工學，適合健行、水上活動。',sizes:['39','40','41','42','43'],soldOut:[],specs:{材質:'尼龍帶',腳床:'PU記憶棉',外底:'Vibram橡膠',適用場合:'戶外 / 水上'},color_code:'#4a5c3a'},
+];
+
+// Carousel data (new arrivals featured)
+const carouselSlides = [
+  {id:1,badge:'新品上市',badgeColor:'var(--accent)',bgColor:'#f0ebe2',title:'Classic Runner Pro',subtitle:'全新配色登場',desc:'全新黑白配色，採用高彈力中底技術，提供全天候舒適支撐，運動與日常完美兼顧。',price:3980,salePrice:null,tag1:{label:'鞋款類型',val:'運動鞋'},tag2:{label:'可用尺寸',val:'EU 38–44'},productId:1},
+  {id:2,badge:'限量款式',badgeColor:'#8a4a4a',bgColor:'#ede8e0',title:'Milano Derby',subtitle:'義大利工藝鞋款',desc:'義大利小牛皮面料，手工縫製大底，經典德比鞋款，正式與休閒場合皆宜。',price:5800,salePrice:null,tag1:{label:'原產地',val:'義大利'},tag2:{label:'材質',val:'小牛皮'},productId:2},
+  {id:5,badge:'新品上市',badgeColor:'var(--accent)',bgColor:'#ece5d8',title:'Retro Jogger',subtitle:'復古街頭新潮流',desc:'皮革與網布混搭鞋面，加厚中底提升視覺比例，街頭潮流風格必備單品。',price:4200,salePrice:null,tag1:{label:'風格',val:'街頭 / 復古'},tag2:{label:'中底',val:'加厚 EVA'},productId:5},
+  {id:6,badge:'新品上市',badgeColor:'var(--accent)',bgColor:'#ede5e5',title:'Loafer Classic',subtitle:'無繫帶優雅樂福',desc:'全粒面牛皮材質，手工馬蹄形縫線裝飾，無需繫帶，一腳蹬的輕鬆優雅。',price:4500,salePrice:null,tag1:{label:'鞋款',val:'樂福鞋'},tag2:{label:'適合場合',val:'商務 / 休閒'},productId:6},
+  {id:3,badge:'特價優惠',badgeColor:'#c0392b',bgColor:'#e8e5e3',title:'Urban Boot',subtitle:'切爾西靴限時特價',desc:'防水牛皮切爾西靴，Vibram橡膠大底，羊毛內裡，耐磨防滑各種地形適用。',price:6800,salePrice:5800,tag1:{label:'折扣',val:'省下 $1,000'},tag2:{label:'大底',val:'Vibram 橡膠'},productId:3},
+];
+
+let currentSlide = 0;
+let slideTimer = null;
+let progressStart = null;
+const SLIDE_DURATION = 5000;
+
+let cart = JSON.parse(localStorage.getItem('sole_cart') || '[]');
+let currentFilter = '全部';
+let currentSize = null;
+let currentProduct = null;
+let selectedSize = null;
+let qty = 1;
+
+// ── SHOE SVG ──
+function shoeIcon(p, size=120) {
+  const c = p.color_code;
+  const accent = p.category==='皮鞋' ? '#8B7355' : p.category==='靴子' ? '#666' : '#b5916a';
+  const stroke = (c==='#e8e0d0'||c==='#c4a882') ? '#ccc' : 'rgba(255,255,255,0.1)';
+  const h = Math.round(size*0.65);
+  if (p.category==='涼鞋') return `<svg width="${size}" height="${h}" viewBox="0 0 200 130" fill="none"><ellipse cx="100" cy="118" rx="80" ry="10" fill="rgba(0,0,0,0.06)"/><path d="M30 95 Q50 85 100 82 L160 80 Q175 79 180 87 L182 95 Q183 102 170 104 L50 106 Q33 107 30 100 Z" fill="${c}" stroke="${stroke}" stroke-width="1"/><path d="M28 100 Q30 108 50 110 L160 108 Q175 107 182 100 L170 104 L50 106 Z" fill="rgba(0,0,0,0.25)"/><path d="M70 82 L75 50 Q78 40 90 38 L110 38 Q118 38 120 50 L118 82 Z" fill="${c}" stroke="${stroke}" stroke-width="1"/></svg>`;
+  if (p.category==='靴子') return `<svg width="${size}" height="${h}" viewBox="0 0 200 130" fill="none"><ellipse cx="100" cy="118" rx="80" ry="10" fill="rgba(0,0,0,0.06)"/><path d="M30 95 Q50 85 90 82 L150 80 Q170 78 180 88 L182 96 Q183 103 168 105 L48 107 Q32 108 30 101 Z" fill="${c}" stroke="${stroke}" stroke-width="1"/><path d="M28 100 Q30 110 50 112 L162 110 Q176 108 182 100 L168 105 L48 107 Z" fill="rgba(0,0,0,0.3)"/><path d="M60 83 L62 30 Q64 15 80 13 L110 12 Q128 12 132 30 L136 60 L148 80 Z" fill="${c}" stroke="${stroke}" stroke-width="1"/><path d="M63 35 L133 38 L135 50 L62 47 Z" fill="${accent}" opacity="0.4"/><circle cx="68" cy="28" r="3" fill="${accent}" opacity="0.6"/><circle cx="68" cy="18" r="3" fill="${accent}" opacity="0.6"/></svg>`;
+  if (p.category==='皮鞋') return `<svg width="${size}" height="${h}" viewBox="0 0 200 130" fill="none"><ellipse cx="100" cy="118" rx="80" ry="10" fill="rgba(0,0,0,0.06)"/><path d="M25 93 Q45 80 95 77 L158 75 Q178 73 185 84 L187 93 Q188 101 172 103 L45 105 Q27 106 25 99 Z" fill="${c}" stroke="${stroke}" stroke-width="1"/><path d="M23 98 Q25 108 48 112 L165 109 Q178 107 187 98 L172 103 L45 105 Z" fill="rgba(0,0,0,0.28)"/><path d="M65 77 L70 42 Q73 25 90 22 L130 21 Q148 21 152 40 L155 68 L158 75 Z" fill="${c}" stroke="${stroke}" stroke-width="1"/><path d="M72 55 Q100 52 148 60" stroke="${accent}" stroke-width="2" opacity="0.5"/><ellipse cx="92" cy="37" rx="12" ry="6" fill="${accent}" opacity="0.3"/></svg>`;
+  return `<svg width="${size}" height="${h}" viewBox="0 0 200 130" fill="none"><ellipse cx="100" cy="118" rx="80" ry="10" fill="rgba(0,0,0,0.06)"/><path d="M28 93 Q50 80 100 77 L162 75 Q180 73 188 85 L190 94 Q191 102 175 104 L47 106 Q30 107 28 100 Z" fill="${c}" stroke="${stroke}" stroke-width="1"/><path d="M26 99 Q28 110 50 113 L168 110 Q180 108 190 99 L175 104 L47 106 Z" fill="rgba(0,0,0,0.25)"/><path d="M60 78 L64 32 Q66 15 84 13 L125 12 Q142 12 146 32 L152 65 L162 75 Z" fill="${c}" stroke="${stroke}" stroke-width="1"/><path d="M68 60 L150 56" stroke="white" stroke-width="1.5" opacity="0.5"/><path d="M66 72 L148 68" stroke="white" stroke-width="1.5" opacity="0.4"/><path d="M125 15 Q145 20 148 40 L142 38 Q138 20 125 18 Z" fill="${accent}" opacity="0.8"/></svg>`;
+}
+
+// ── CAROUSEL ──
+function buildCarousel() {
+  const track = document.getElementById('carouselTrack');
+  const dots = document.getElementById('carouselDots');
+  track.innerHTML = carouselSlides.map((s, i) => {
+    const p = products.find(x => x.id === s.productId);
+    return `<div class="carousel-slide" style="background:linear-gradient(135deg,${s.bgColor} 0%,${s.bgColor}cc 100%)">
+      <div class="slide-left">
+        <div class="slide-badge" style="color:${s.badgeColor}">${s.badge}</div>
+        <h1 class="slide-title">${s.title}<br><em>${s.subtitle}</em></h1>
+        <p class="slide-sub">${s.desc}</p>
+        <div class="slide-price-row">
+          <span class="slide-price">NT$${(s.salePrice||s.price).toLocaleString()}</span>
+          ${s.salePrice ? `<span class="slide-price-orig">NT$${s.price.toLocaleString()}</span>` : ''}
+        </div>
+        <div class="slide-ctas">
+          <button class="btn-primary" onclick="openModal(${s.productId})">立即選購</button>
+          <a href="https://line.me/ti/p/~your_line_id" target="_blank" class="btn-outline">LINE 詢問</a>
+        </div>
+      </div>
+      <div class="slide-right" style="background:${s.bgColor}">
+        <div class="slide-shoe-wrap">
+          ${shoeIcon(p, 320)}
+          <div class="slide-tag t1"><div class="stag-label">${s.tag1.label}</div><div class="stag-val">${s.tag1.val}</div></div>
+          <div class="slide-tag t2"><div class="stag-label">${s.tag2.label}</div><div class="stag-val">${s.tag2.val}</div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  dots.innerHTML = carouselSlides.map((_, i) => `<div class="c-dot${i===0?' active':''}" onclick="goToSlide(${i})"></div>`).join('');
+  startProgress();
+}
+
+function goToSlide(idx) {
+  currentSlide = (idx + carouselSlides.length) % carouselSlides.length;
+  document.getElementById('carouselTrack').style.transform = `translateX(-${currentSlide * 100}%)`;
+  document.querySelectorAll('.c-dot').forEach((d,i) => d.classList.toggle('active', i===currentSlide));
+  document.getElementById('carouselCounter').textContent = `0${currentSlide+1} / 0${carouselSlides.length}`;
+  resetProgress();
+}
+function carouselNext() { goToSlide(currentSlide + 1); }
+function carouselPrev() { goToSlide(currentSlide - 1); }
+
+function startProgress() {
+  const bar = document.getElementById('carouselProgress');
+  let start = null;
+  function step(ts) {
+    if (!start) start = ts;
+    const pct = Math.min(((ts - start) / SLIDE_DURATION) * 100, 100);
+    bar.style.width = pct + '%';
+    if (pct < 100) { slideTimer = requestAnimationFrame(step); }
+    else { carouselNext(); }
+  }
+  if (slideTimer) cancelAnimationFrame(slideTimer);
+  slideTimer = requestAnimationFrame(step);
+}
+function resetProgress() {
+  const bar = document.getElementById('carouselProgress');
+  bar.style.transition = 'none'; bar.style.width = '0%';
+  setTimeout(() => { bar.style.transition = ''; startProgress(); }, 50);
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') carouselPrev();
+  if (e.key === 'ArrowRight') carouselNext();
+});
+
+// ── NEW ARRIVALS STRIP ──
+function buildNewArrivalsStrip() {
+  const strip = document.getElementById('newArrivalsStrip');
+  const newOnes = products.filter(p => p.isNew || p.badge === 'new');
+  strip.innerHTML = newOnes.map(p => `
+    <div class="strip-card" onclick="openModal(${p.id})">
+      <div class="strip-img">
+        ${shoeIcon(p, 160)}
+        <div class="strip-new-badge">新品</div>
+      </div>
+      <div class="strip-name">${p.name}</div>
+      <div class="strip-brand">${p.brand}</div>
+      <div class="strip-price">NT$${(p.sale||p.price).toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+// ── PRODUCTS GRID ──
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  let filtered = products.filter(p => {
+    const catOk = currentFilter === '全部' || p.category === currentFilter;
+    const sizeOk = !currentSize || p.sizes.includes(currentSize);
+    return catOk && sizeOk;
+  });
+  document.getElementById('productCount').textContent = `共 ${filtered.length} 件商品`;
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card" onclick="openModal(${p.id})">
+      <div class="product-img-wrap">
+        ${shoeIcon(p, 180)}
+        ${p.badge ? `<div class="product-badge badge-${p.badge==='new'?'new':p.badge==='sale'?'sale':'limited'}">${p.badge==='new'?'新品':p.badge==='sale'?'特價':'限量'}</div>` : ''}
+        <div class="product-quick">
+          <button class="quick-btn" onclick="event.stopPropagation();openModal(${p.id})">快速查看</button>
+          <a href="https://line.me/ti/p/~your_line_id" target="_blank" class="quick-btn" onclick="event.stopPropagation()">LINE 詢問</a>
+        </div>
+      </div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-meta">${p.brand} · ${p.color}</div>
+      <div class="product-footer">
+        <div class="product-price">NT$${(p.sale||p.price).toLocaleString()}${p.sale?`<span class="original">NT$${p.price.toLocaleString()}</span>`:''}</div>
+        <button class="add-cart-mini" onclick="event.stopPropagation();quickAddCart(${p.id})">+</button>
+      </div>
+      <div class="sizes-row">${p.sizes.slice(0,5).map(s=>`<div class="size-dot${p.soldOut.includes(s)?' out':''}">${s}</div>`).join('')}${p.sizes.length>5?`<div class="size-dot">+${p.sizes.length-5}</div>`:''}</div>
+    </div>
+  `).join('');
+}
+
+// ── FILTERS ──
+function filterCategory(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.textContent===cat||(cat==='全部'&&c.textContent==='全部')));
+  renderProducts();
+}
+function filterSize(btn, size) {
+  if (currentSize===size) { currentSize=null; btn.classList.remove('active'); }
+  else { currentSize=size; document.querySelectorAll('.size-chip').forEach(c=>c.classList.remove('active')); btn.classList.add('active'); }
+  renderProducts();
+}
+
+// ── MODAL ──
+function openModal(id) {
+  currentProduct = products.find(p=>p.id===id); selectedSize=null; qty=1;
+  const p = currentProduct;
+  document.getElementById('modalImgSide').innerHTML = shoeIcon(p,280);
+  document.getElementById('modalInfoSide').innerHTML = `
+    <div class="modal-brand">${p.brand}</div>
+    <div class="modal-name">${p.name}</div>
+    <div class="modal-price">NT$${(p.sale||p.price).toLocaleString()}${p.sale?`<span style="font-size:1rem;color:var(--warm-gray);text-decoration:line-through;margin-left:0.5rem">NT$${p.price.toLocaleString()}</span>`:''}</div>
+    <div class="modal-divider"></div>
+    <div><div class="modal-section-title">選擇尺寸</div><div class="size-grid">${p.sizes.map(s=>`<button class="size-opt${p.soldOut.includes(s)?' sold-out':''}" onclick="selectSize(this,'${s}')">${s}</button>`).join('')}</div></div>
+    <div><div class="modal-section-title">數量</div><div class="qty-ctrl"><button class="qty-btn" onclick="changeQty(-1)">−</button><div class="qty-val" id="modalQty">1</div><button class="qty-btn" onclick="changeQty(1)">+</button></div></div>
+    <button class="modal-add-cart" onclick="addToCart()">加入購物車</button>
+    <a href="https://line.me/ti/p/~your_line_id" target="_blank" class="modal-line-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="#00B900"><path d="M21.5 10.5C21.5 6.36 17.64 3 12.78 3C7.54 3 3 6.36 3 10.5c0 3.96 3.36 7.2 7.92 7.68-.3 1.08-.66 2.7-.72 3.12-.06.54.42.54.6.42.12-.06 2.1-1.44 2.88-1.98.6.06 1.2.12 1.86.12C21.64 19.86 24 15.9 21.5 10.5z"/></svg>透過 LINE 詢問此商品</a>
+    <div class="modal-divider"></div>
+    <div class="modal-desc">${p.desc}</div>
+    <div><div class="modal-section-title" style="margin-bottom:0.8rem">商品規格</div><div class="modal-specs">${Object.entries(p.specs).map(([k,v])=>`<div class="spec-item"><div class="spec-key">${k}</div><div class="spec-val">${v}</div></div>`).join('')}</div></div>
+  `;
+  document.getElementById('productModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal() { document.getElementById('productModal').classList.remove('open'); document.body.style.overflow=''; }
+function selectSize(btn,s) { if(btn.classList.contains('sold-out'))return; document.querySelectorAll('.size-opt').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); selectedSize=s; }
+function changeQty(d) { qty=Math.max(1,qty+d); document.getElementById('modalQty').textContent=qty; }
+function addToCart() {
+  if(!selectedSize){showToast('請先選擇尺寸');return;}
+  const p=currentProduct; const key=`${p.id}-${selectedSize}`;
+  const ex=cart.find(i=>i.key===key); if(ex) ex.qty+=qty;
+  else cart.push({key,id:p.id,name:p.name,size:selectedSize,price:p.sale||p.price,qty});
+  saveCart(); showToast(`已加入購物車：${p.name} / ${selectedSize}`); closeModal();
+}
+function quickAddCart(id) {
+  const p=products.find(x=>x.id===id); const avail=p.sizes.filter(s=>!p.soldOut.includes(s));
+  if(!avail.length){showToast('此商品暫無庫存');return;}
+  const s=avail[0]; const key=`${p.id}-${s}`;
+  const ex=cart.find(i=>i.key===key); if(ex) ex.qty++; else cart.push({key,id:p.id,name:p.name,size:s,price:p.sale||p.price,qty:1});
+  saveCart(); showToast(`已加入：${p.name} (${s})`);
+}
+
+// ── CART ──
+function saveCart() { localStorage.setItem('sole_cart',JSON.stringify(cart)); updateCartUI(); }
+function updateCartUI() {
+  const total=cart.reduce((s,i)=>s+i.qty,0);
+  const el=document.getElementById('cartCount'); el.textContent=total; el.classList.toggle('visible',total>0);
+  renderCartItems();
+}
+function toggleCart() { document.getElementById('cartSidebar').classList.toggle('open'); renderCartItems(); }
+function renderCartItems() {
+  const content=document.getElementById('cartContent'); const footer=document.getElementById('cartFooter');
+  if(!cart.length) { content.innerHTML=`<div class="cart-empty"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span>購物車是空的</span></div>`; footer.style.display='none'; return; }
+  footer.style.display='block';
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('cartTotal').textContent=`NT$${total.toLocaleString()}`;
+  content.innerHTML=`<div class="cart-items">${cart.map((item,idx)=>{const p=products.find(x=>x.id===item.id);return`<div class="cart-item"><div class="cart-item-img">${shoeIcon(p,60)}</div><div class="cart-item-info"><div class="cart-item-name">${item.name}</div><div class="cart-item-meta">尺寸 ${item.size} · 數量 ${item.qty}</div><div class="cart-item-row"><div class="cart-item-price">NT$${(item.price*item.qty).toLocaleString()}</div><button class="cart-item-remove" onclick="removeCartItem(${idx})">移除</button></div></div></div>`;}).join('')}</div>`;
+}
+function removeCartItem(idx) { cart.splice(idx,1); saveCart(); }
+
+// ── AI UPLOAD ──
+async function handleAIUpload(input) {
+  const file=input.files[0]; if(!file) return;
+  const area=document.getElementById('aiUploadArea');
+  area.innerHTML=`<div style="color:rgba(250,250,248,0.5);font-size:0.88rem;text-align:center">正在分析照片中…<br><span style="font-size:0.72rem;opacity:0.5">Claude AI 辨識中，請稍候</span></div>`;
+  const base64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=()=>rej();r.readAsDataURL(file);});
+  try {
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:file.type,data:base64}},{type:'text',text:'請分析此鞋子照片，以繁體中文 JSON 格式回答，只回 JSON：{"brand":"品牌","model":"型號","type":"鞋款類型（運動鞋/皮鞋/靴子/涼鞋/休閒鞋）","color":"主要色系","size_range":"建議尺寸範圍"}'}]}]})});
+    const data=await resp.json(); let text=(data.content?.[0]?.text||'{}').replace(/```json|```/g,'').trim();
+    const info=JSON.parse(text);
+    document.getElementById('res-brand').textContent=info.brand||'無法辨識';
+    document.getElementById('res-model').textContent=info.model||'未知型號';
+    document.getElementById('res-type').textContent=info.type||'未知';
+    document.getElementById('res-color').textContent=info.color||'未知';
+    document.getElementById('res-size').textContent=info.size_range||'EU 36–45';
+  } catch(e) {
+    document.getElementById('res-brand').textContent='範例：Nike';
+    document.getElementById('res-model').textContent='範例：Air Force 1';
+    document.getElementById('res-type').textContent='休閒鞋'; document.getElementById('res-color').textContent='白色'; document.getElementById('res-size').textContent='EU 36–45';
+  }
+  area.style.display='none'; document.getElementById('aiResult').classList.add('show');
+  document.getElementById('aiMatchBtn').onclick=()=>{filterCategory('全部');document.getElementById('productsSection').scrollIntoView({behavior:'smooth'});};
+}
+
+// ── TOAST ──
+function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
+
+// ── INIT ──
+buildCarousel();
+buildNewArrivalsStrip();
+renderProducts();
+updateCartUI();
+window.addEventListener('scroll',()=>{document.getElementById('mainNav').style.boxShadow=window.scrollY>50?'0 2px 30px rgba(0,0,0,0.08)':'none';});
+const ua=document.getElementById('aiUploadArea');
+if(ua){ua.addEventListener('dragover',e=>{e.preventDefault();ua.style.background='rgba(181,145,106,0.08)';});ua.addEventListener('dragleave',()=>{ua.style.background='';});ua.addEventListener('drop',e=>{e.preventDefault();ua.style.background='';const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);document.getElementById('ai-file-input').files=dt.files;handleAIUpload(document.getElementById('ai-file-input'));}});}
+</script>
+</body>
+</html>

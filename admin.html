@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLÉ 管理後台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Noto+Serif+TC:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0d;
+  --surface: #161616;
+  --surface2: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0ede8;
+  --muted: rgba(240,237,232,0.45);
+  --accent: #b5916a;
+  --accent-light: #d4b08a;
+  --accent-dim: rgba(181,145,106,0.15);
+  --green: #3ecf8e;
+  --green-dim: rgba(62,207,142,0.12);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.12);
+  --amber: #fbbf24;
+  --amber-dim: rgba(251,191,36,0.12);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,0.12);
+  --sidebar-w: 230px;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html,body { height: 100%; }
+body { font-family: 'Noto Serif TC', serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow: hidden; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+input,select,textarea { font-family: inherit; }
+
+/* ── LOGIN SCREEN ── */
+#loginScreen {
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+}
+#loginScreen.hidden { display: none; }
+.login-wrap {
+  width: 380px;
+}
+.login-logo { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600; letter-spacing: 0.15em; margin-bottom: 0.3rem; }
+.login-logo span { color: var(--accent); }
+.login-sub-label { font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; color: var(--muted); margin-bottom: 3rem; }
+.login-card { background: var(--surface); border: 1px solid var(--border2); border-radius: 8px; padding: 2.2rem; }
+.login-card h2 { font-size: 1.1rem; font-weight: 500; margin-bottom: 0.4rem; }
+.login-card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.8rem; }
+.field { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+.field label { font-family: 'Space Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: var(--muted); }
+.field input { padding: 0.75rem 1rem; background: var(--surface2); border: 1px solid var(--border2); border-radius: 5px; color: var(--text); font-size: 0.88rem; transition: border-color 0.15s; }
+.field input:focus { outline: none; border-color: var(--accent); }
+.field input::placeholder { color: rgba(240,237,232,0.2); }
+.login-err { font-size: 0.78rem; color: var(--red); margin-bottom: 0.8rem; min-height: 1.2rem; }
+.login-btn { width: 100%; padding: 0.85rem; background: var(--accent); color: white; border-radius: 5px; font-size: 0.82rem; letter-spacing: 0.1em; transition: background 0.2s; margin-bottom: 1rem; }
+.login-btn:hover { background: #9a7a56; }
+.back-link { display: block; text-align: center; font-size: 0.78rem; color: var(--muted); transition: color 0.2s; }
+.back-link:hover { color: var(--text); }
+.login-hint { margin-top: 1.5rem; padding: 1rem; background: rgba(181,145,106,0.08); border-radius: 5px; border: 1px solid rgba(181,145,106,0.2); }
+.login-hint p { font-family: 'Space Mono', monospace; font-size: 0.68rem; letter-spacing: 0.06em; color: var(--accent-light); margin-bottom: 0.3rem; }
+.login-hint p:last-child { margin-bottom: 0; }
+
+/* ── LAYOUT ── */
+#app { display: flex; height: 100vh; opacity: 0; transition: opacity 0.4s; }
+#app.visible { opacity: 1; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-top {
+  padding: 1.4rem 1.4rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.s-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; letter-spacing: 0.12em; }
+.s-logo span { color: var(--accent); }
+.s-tag { font-family: 'Space Mono', monospace; font-size: 0.58rem; letter-spacing: 0.14em; color: var(--muted); margin-top: 2px; }
+.sidebar-user {
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-dim); border: 1px solid rgba(181,145,106,0.3); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 500; color: var(--accent-light); flex-shrink: 0; }
+.user-name { font-size: 0.82rem; font-weight: 500; }
+.user-role { font-family: 'Space Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em; color: var(--muted); }
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 0.8rem 0; }
+.nav-group-label { padding: 0.5rem 1.4rem 0.3rem; font-family: 'Space Mono', monospace; font-size: 0.58rem; letter-spacing: 0.14em; color: rgba(240,237,232,0.25); }
+.nav-item {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.65rem 1.4rem;
+  font-size: 0.82rem; color: var(--muted);
+  cursor: pointer; transition: all 0.15s;
+  border-left: 2px solid transparent;
+  position: relative;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item.active { color: var(--accent-light); border-left-color: var(--accent); background: var(--accent-dim); }
+.nav-item svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.7; flex-shrink: 0; }
+.nav-badge { margin-left: auto; background: var(--accent); color: white; font-family: 'Space Mono', monospace; font-size: 0.6rem; padding: 0.1rem 0.45rem; border-radius: 10px; }
+.sidebar-bottom { padding: 1rem 1.4rem; border-top: 1px solid var(--border); display: flex; gap: 0.8rem; align-items: center; }
+.store-link { flex: 1; padding: 0.55rem 0.8rem; border: 1px solid var(--border2); border-radius: 4px; font-size: 0.75rem; letter-spacing: 0.06em; color: var(--muted); text-align: center; transition: all 0.15s; }
+.store-link:hover { color: var(--text); border-color: var(--border2); }
+.logout-btn { padding: 0.55rem 0.8rem; border: 1px solid var(--border2); border-radius: 4px; font-size: 0.75rem; color: var(--muted); transition: all 0.15s; }
+.logout-btn:hover { color: var(--red); border-color: var(--red); }
+
+/* ── MAIN CONTENT ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar {
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.page-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; }
+.topbar-right { display: flex; align-items: center; gap: 1rem; }
+.topbar-search { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.9rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; width: 220px; }
+.topbar-search input { background: none; border: none; outline: none; font-size: 0.82rem; color: var(--text); flex: 1; }
+.topbar-search input::placeholder { color: var(--muted); }
+.topbar-search svg { width: 14px; height: 14px; stroke: var(--muted); fill: none; stroke-width: 2; flex-shrink: 0; }
+.notif-btn { position: relative; width: 36px; height: 36px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+.notif-btn svg { width: 16px; height: 16px; stroke: var(--muted); fill: none; stroke-width: 1.7; }
+.notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); border: 1.5px solid var(--surface); }
+.content-area { flex: 1; overflow-y: auto; padding: 2rem; }
+
+/* Sections */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── DASHBOARD ── */
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.2rem; margin-bottom: 2rem; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.3rem 1.5rem; }
+.stat-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.8rem; }
+.stat-icon { width: 36px; height: 36px; border-radius: 7px; display: flex; align-items: center; justify-content: center; }
+.stat-icon svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.stat-delta { font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.05em; }
+.delta-up { color: var(--green); }
+.delta-down { color: var(--red); }
+.stat-label { font-family: 'Space Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.3rem; }
+.stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; }
+.dashboard-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; }
+.dash-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.dash-card-header { padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.dash-card-title { font-size: 0.88rem; font-weight: 500; }
+.dash-card-action { font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.08em; color: var(--accent); cursor: pointer; }
+
+/* Chart bars */
+.chart-wrap { padding: 1.4rem; }
+.chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; }
+.chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.chart-bar { width: 100%; border-radius: 3px 3px 0 0; background: var(--accent); opacity: 0.7; transition: opacity 0.2s; min-height: 4px; }
+.chart-bar:hover { opacity: 1; }
+.chart-bar.secondary { background: var(--border2); opacity: 1; }
+.chart-label { font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--muted); }
+.chart-legend { display: flex; gap: 1.2rem; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+.legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; color: var(--muted); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* Recent orders */
+.mini-table { width: 100%; }
+.mini-tr { display: flex; align-items: center; padding: 0.8rem 1.4rem; border-bottom: 1px solid var(--border); gap: 0.8rem; font-size: 0.82rem; }
+.mini-tr:last-child { border-bottom: none; }
+.mini-tr:hover { background: rgba(255,255,255,0.02); }
+.mini-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; flex-shrink: 0; }
+.mini-name { flex: 1; font-weight: 500; }
+.mini-sub { font-size: 0.72rem; color: var(--muted); }
+.mini-price { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--accent-light); white-space: nowrap; }
+.status-pill { padding: 0.2rem 0.6rem; border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.04em; white-space: nowrap; }
+.pill-ok { background: var(--green-dim); color: var(--green); }
+.pill-pending { background: var(--amber-dim); color: var(--amber); }
+.pill-process { background: var(--blue-dim); color: var(--blue); }
+.pill-out { background: var(--red-dim); color: var(--red); }
+
+/* ── PRODUCTS ── */
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.8rem; }
+.page-h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 400; }
+.action-btn { padding: 0.6rem 1.2rem; background: var(--accent); color: white; border-radius: 5px; font-size: 0.78rem; letter-spacing: 0.08em; transition: background 0.2s; }
+.action-btn:hover { background: #9a7a56; }
+.action-btn.ghost { background: transparent; border: 1px solid var(--border2); color: var(--muted); }
+.action-btn.ghost:hover { color: var(--text); border-color: var(--text); }
+.filter-row { display: flex; gap: 0.7rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+.filter-input { padding: 0.55rem 0.9rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; color: var(--text); font-size: 0.82rem; transition: border-color 0.15s; }
+.filter-input:focus { outline: none; border-color: var(--accent); }
+.filter-input::placeholder { color: var(--muted); }
+.filter-sel { padding: 0.55rem 0.9rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; color: var(--text); font-size: 0.82rem; appearance: none; }
+
+/* Data Table */
+.data-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table thead tr { background: var(--surface2); }
+.data-table th { padding: 0.8rem 1.2rem; text-align: left; font-family: 'Space Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); font-weight: 400; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table td { padding: 1rem 1.2rem; border-bottom: 1px solid var(--border); font-size: 0.83rem; vertical-align: middle; }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover td { background: rgba(255,255,255,0.015); }
+.td-img { width: 48px; height: 38px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.td-img svg { width: 90%; }
+.td-name { font-weight: 500; margin-bottom: 0.1rem; }
+.td-sub { font-size: 0.72rem; color: var(--muted); }
+.badge { display: inline-flex; padding: 0.2rem 0.55rem; border-radius: 3px; font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.05em; }
+.badge-new2 { background: rgba(96,165,250,0.15); color: var(--blue); }
+.badge-sale2 { background: var(--red-dim); color: var(--red); }
+.badge-limited2 { background: var(--accent-dim); color: var(--accent-light); }
+.stock-ok { color: var(--green); }
+.stock-low { color: var(--amber); }
+.stock-out { color: var(--red); }
+.tbl-actions { display: flex; gap: 0.4rem; }
+.tbl-btn2 { padding: 0.3rem 0.7rem; border: 1px solid var(--border2); border-radius: 3px; font-size: 0.7rem; letter-spacing: 0.05em; color: var(--muted); transition: all 0.14s; }
+.tbl-btn2:hover { border-color: var(--accent); color: var(--accent-light); }
+.tbl-btn2.del:hover { border-color: var(--red); color: var(--red); }
+
+/* ── ADD PRODUCT FORM ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; }
+.form-full { grid-column: 1 / -1; }
+.form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.8rem; margin-bottom: 1.5rem; }
+.form-card-title { font-size: 0.88rem; font-weight: 500; margin-bottom: 1.4rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+.form-field { display: flex; flex-direction: column; gap: 0.4rem; }
+.form-label { font-family: 'Space Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); }
+.form-inp { padding: 0.75rem 1rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; color: var(--text); font-size: 0.85rem; transition: border-color 0.15s; }
+.form-inp:focus { outline: none; border-color: var(--accent); }
+.form-inp::placeholder { color: rgba(240,237,232,0.2); }
+.form-inp option { background: var(--surface2); }
+.form-textarea { resize: vertical; min-height: 90px; }
+.upload-zone { border: 2px dashed var(--border2); border-radius: 6px; padding: 2.5rem; text-align: center; cursor: pointer; transition: border-color 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+.upload-zone:hover { border-color: var(--accent); }
+.upload-zone svg { width: 36px; height: 36px; stroke: var(--muted); fill: none; stroke-width: 1.3; }
+.upload-zone p { font-size: 0.82rem; color: var(--muted); }
+.upload-zone strong { color: var(--accent); font-weight: 400; }
+.size-toggles { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.size-toggle { width: 44px; height: 36px; border: 1px solid var(--border2); border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--muted); transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+.size-toggle.on { background: var(--accent); border-color: var(--accent); color: white; }
+.size-toggle:hover:not(.on) { border-color: var(--accent); color: var(--accent-light); }
+.form-actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1rem; }
+
+/* ── ORDERS ── */
+.order-tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; width: fit-content; }
+.o-tab { padding: 0.55rem 1.2rem; font-size: 0.78rem; letter-spacing: 0.06em; color: var(--muted); transition: all 0.15s; }
+.o-tab.active { background: var(--accent); color: white; }
+.o-tab:hover:not(.active) { color: var(--text); }
+.order-row { display: grid; grid-template-columns: 130px 1fr 140px 100px 110px 130px; align-items: center; gap: 1rem; padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+.order-row:hover { background: rgba(255,255,255,0.015); }
+.order-head { background: var(--surface2); font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--muted); }
+.order-id { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--accent-light); }
+
+/* ── MEMBERS ── */
+.members-header-row { display: grid; grid-template-columns: 200px 1fr 120px 150px 180px; align-items: center; gap: 1rem; }
+.role-tag { padding: 0.2rem 0.65rem; border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.05em; display: inline-flex; }
+.role-super { background: rgba(181,145,106,0.18); color: var(--accent-light); }
+.role-editor { background: var(--blue-dim); color: var(--blue); }
+.role-viewer { background: rgba(255,255,255,0.06); color: var(--muted); }
+.perm-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 1.2rem 1.5rem; margin-top: 1.5rem; }
+.perm-row { display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.perm-row:last-child { border-bottom: none; }
+
+/* ── SETTINGS ── */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.settings-section { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; }
+.settings-title { font-size: 0.9rem; font-weight: 500; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label { font-size: 0.82rem; }
+.toggle-sub { font-size: 0.72rem; color: var(--muted); }
+.toggle-switch { width: 36px; height: 20px; border-radius: 10px; background: var(--border2); position: relative; cursor: pointer; transition: background 0.2s; }
+.toggle-switch.on { background: var(--accent); }
+.toggle-switch::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: white; top: 3px; left: 3px; transition: transform 0.2s; }
+.toggle-switch.on::after { transform: translateX(16px); }
+
+/* ── LINE INQUIRIES ── */
+.line-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+.line-card-header { padding: 1rem 1.4rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; }
+.line-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0; background: var(--accent-dim); color: var(--accent-light); }
+.line-name { font-weight: 500; font-size: 0.88rem; }
+.line-time { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--muted); margin-left: auto; }
+.line-body { padding: 1rem 1.4rem; font-size: 0.85rem; color: rgba(240,237,232,0.75); line-height: 1.7; }
+.line-footer { padding: 0.8rem 1.4rem; border-top: 1px solid var(--border); display: flex; gap: 0.7rem; align-items: center; }
+.reply-btn { padding: 0.45rem 1rem; background: #00B900; color: white; border-radius: 4px; font-size: 0.75rem; letter-spacing: 0.06em; transition: background 0.2s; }
+.reply-btn:hover { background: #009900; }
+
+/* Toast */
+.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--accent); color: white; padding: 0.75rem 1.5rem; border-radius: 30px; font-size: 0.82rem; opacity: 0; transition: all 0.3s; z-index: 9999; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+@media (max-width: 1100px) {
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 750px) {
+  :root { --sidebar-w: 0px; }
+  .sidebar { display: none; }
+  .form-grid { grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-logo">SÓL<span>É</span></div>
+    <div class="login-sub-label">ADMIN MANAGEMENT SYSTEM</div>
+    <div class="login-card">
+      <h2>管理員登入</h2>
+      <p>請輸入您的帳號與密碼進入後台</p>
+      <div class="field"><label>帳號</label><input type="text" id="loginUser" placeholder="輸入帳號" autocomplete="username"></div>
+      <div class="field"><label>密碼</label><input type="password" id="loginPass" placeholder="輸入密碼" autocomplete="current-password"></div>
+      <div class="login-err" id="loginErr"></div>
+      <button class="login-btn" onclick="doLogin()">登入後台</button>
+      <a href="index.html" class="back-link">← 返回購物網站</a>
+    </div>
+    <div class="login-hint">
+      <p>測試帳號：admin / admin123（超級管理員）</p>
+      <p>測試帳號：editor01 / edit123（編輯者）</p>
+      <p>測試帳號：editor02 / edit456（編輯者）</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="s-logo">SÓL<span>É</span></div>
+      <div class="s-tag">管理後台系統</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sideUserAvatar">AD</div>
+      <div><div class="user-name" id="sideUserName">系統管理員</div><div class="user-role" id="sideUserRole">超級管理員</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">主要功能</div>
+      <div class="nav-item active" onclick="showSection('dashboard',this)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>總覽儀表板</div>
+      <div class="nav-item" onclick="showSection('products',this)"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>商品管理</div>
+      <div class="nav-item" onclick="showSection('addProduct',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>新增商品</div>
+      <div class="nav-item" onclick="showSection('orders',this)"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>訂單管理<span class="nav-badge">3</span></div>
+      <div class="nav-item" onclick="showSection('line',this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>LINE 詢問<span class="nav-badge">2</span></div>
+      <div class="nav-group-label" style="margin-top:0.5rem">系統管理</div>
+      <div class="nav-item" onclick="showSection('members',this)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>帳號管理</div>
+      <div class="nav-item" onclick="showSection('settings',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>網站設定</div>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="index.html" target="_blank" class="store-link">前往購物網站</a>
+      <button class="logout-btn" onclick="doLogout()">登出</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">總覽儀表板</div>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="搜尋商品、訂單…">
+        </div>
+        <button class="notif-btn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><div class="notif-dot"></div></button>
+      </div>
+    </div>
+
+    <div class="content-area">
+
+      <!-- DASHBOARD -->
+      <div class="section active" id="sec-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon" style="background:var(--accent-dim)"><svg style="stroke:var(--accent-light)" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><span class="stat-delta delta-up">↑ 12.4%</span></div>
+            <div class="stat-label">本月營收</div><div class="stat-num">$128,400</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon" style="background:var(--blue-dim)"><svg style="stroke:var(--blue)" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></div><span class="stat-delta delta-up">↑ 8.1%</span></div>
+            <div class="stat-label">本月訂單</div><div class="stat-num">84</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon" style="background:var(--green-dim)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div><span class="stat-delta delta-up">↑ 2</span></div>
+            <div class="stat-label">商品總數</div><div class="stat-num">8</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon" style="background:var(--amber-dim)"><svg style="stroke:var(--amber)" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><span class="stat-delta delta-down">↓ 2.3%</span></div>
+            <div class="stat-label">本月訪客</div><div class="stat-num">3,241</div>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="dash-card">
+            <div class="dash-card-header"><span class="dash-card-title">近 7 天銷售趨勢</span><span class="dash-card-action">查看詳情</span></div>
+            <div class="chart-wrap">
+              <div class="chart-bars" id="chartBars"></div>
+              <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>本週</div><div class="legend-item"><div class="legend-dot" style="background:var(--border2)"></div>上週</div></div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-header"><span class="dash-card-title">最新訂單</span><span class="dash-card-action" onclick="showSection('orders',null)">查看全部</span></div>
+            <div class="mini-table">
+              <div class="mini-tr"><div class="mini-avatar" style="background:var(--accent-dim);color:var(--accent-light)">王</div><div><div class="mini-name">王小明</div><div class="mini-sub">Classic Runner × 1</div></div><span class="status-pill pill-ok">已出貨</span><span class="mini-price">$3,980</span></div>
+              <div class="mini-tr"><div class="mini-avatar" style="background:var(--blue-dim);color:var(--blue)">李</div><div><div class="mini-name">李美華</div><div class="mini-sub">Milano Derby × 1</div></div><span class="status-pill pill-pending">待處理</span><span class="mini-price">$5,800</span></div>
+              <div class="mini-tr"><div class="mini-avatar" style="background:var(--green-dim);color:var(--green)">陳</div><div><div class="mini-name">陳大偉</div><div class="mini-sub">Urban Boot × 2</div></div><span class="status-pill pill-process">配貨中</span><span class="mini-price">$11,600</span></div>
+              <div class="mini-tr"><div class="mini-avatar" style="background:var(--amber-dim);color:var(--amber)">張</div><div><div class="mini-name">張淑芬</div><div class="mini-sub">Summer Slide × 1</div></div><span class="status-pill pill-ok">已完成</span><span class="mini-price">$1,480</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="section" id="sec-products">
+        <div class="page-header">
+          <div class="page-h1">商品管理</div>
+          <div style="display:flex;gap:0.7rem"><button class="action-btn ghost" onclick="showToast('匯出 CSV 功能')">匯出清單</button><button class="action-btn" onclick="showSection('addProduct',document.querySelectorAll('.nav-item')[2])">＋ 新增商品</button></div>
+        </div>
+        <div class="filter-row">
+          <input type="text" class="filter-input" placeholder="搜尋商品名稱…" style="flex:1;max-width:280px" oninput="filterProds(this.value)">
+          <select class="filter-sel form-inp" onchange="filterProdsCat(this.value)"><option value="">全部分類</option><option>運動</option><option>皮鞋</option><option>靴子</option><option>涼鞋</option><option>休閒</option></select>
+          <select class="filter-sel form-inp" onchange="filterProdsStock(this.value)"><option value="">全部庫存</option><option value="ok">有貨</option><option value="low">部分缺貨</option><option value="out">售完</option></select>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>圖片</th><th>商品名稱</th><th>分類</th><th>定價</th><th>標籤</th><th>庫存</th><th>操作</th></tr></thead>
+            <tbody id="prodTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADD PRODUCT -->
+      <div class="section" id="sec-addProduct">
+        <div class="page-header"><div class="page-h1">新增商品</div><button class="action-btn ghost" onclick="showSection('products',document.querySelectorAll('.nav-item')[1])">← 返回列表</button></div>
+        <div class="form-card">
+          <div class="form-card-title">基本資訊</div>
+          <div class="form-grid">
+            <div class="form-field"><label class="form-label">商品名稱 *</label><input type="text" class="form-inp" placeholder="例：Classic Runner Pro"></div>
+            <div class="form-field"><label class="form-label">品牌</label><input type="text" class="form-inp" placeholder="例：SOLÉ SPORT"></div>
+            <div class="form-field"><label class="form-label">分類 *</label><select class="form-inp"><option>運動鞋</option><option>皮鞋</option><option>靴子</option><option>涼鞋</option><option>休閒鞋</option></select></div>
+            <div class="form-field"><label class="form-label">顏色 / 配色</label><input type="text" class="form-inp" placeholder="例：黑白配色"></div>
+            <div class="form-field"><label class="form-label">定價（NT$）*</label><input type="number" class="form-inp" placeholder="0"></div>
+            <div class="form-field"><label class="form-label">特價（NT$，選填）</label><input type="number" class="form-inp" placeholder="留空表示無特價"></div>
+            <div class="form-field"><label class="form-label">標籤</label><select class="form-inp"><option value="">無標籤</option><option>新品上市</option><option>特價優惠</option><option>限量商品</option></select></div>
+            <div class="form-field"><label class="form-label">首頁輪播</label><select class="form-inp"><option value="0">不加入輪播</option><option value="1">加入首頁輪播</option></select></div>
+            <div class="form-field form-full"><label class="form-label">商品描述</label><textarea class="form-inp form-textarea" placeholder="商品特色、材質、適用場合、穿著建議…"></textarea></div>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-card-title">尺寸與庫存</div>
+          <div class="form-field" style="margin-bottom:1.2rem"><label class="form-label" style="margin-bottom:0.6rem;display:block">可用尺寸（點擊切換）</label><div class="size-toggles" id="sizeToggles"></div></div>
+          <div class="form-grid">
+            <div class="form-field"><label class="form-label">材質</label><input type="text" class="form-inp" placeholder="例：透氣網布"></div>
+            <div class="form-field"><label class="form-label">中底</label><input type="text" class="form-inp" placeholder="例：發泡EVA"></div>
+            <div class="form-field"><label class="form-label">外底 / 大底</label><input type="text" class="form-inp" placeholder="例：橡膠"></div>
+            <div class="form-field"><label class="form-label">適用場合</label><input type="text" class="form-inp" placeholder="例：運動 / 日常"></div>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-card-title">商品圖片</div>
+          <div class="upload-zone form-full"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><p><strong>點擊或拖曳上傳商品照片</strong><br>支援 JPG、PNG，可多張上傳，建議尺寸 800×600</p></div>
+          <p style="font-size:0.75rem;color:var(--muted);margin-top:1rem">AI 辨識：上傳照片後，系統將自動辨識鞋款類型，輔助填寫上方欄位</p>
+        </div>
+        <div class="form-actions"><button class="action-btn ghost">儲存草稿</button><button class="action-btn" onclick="showToast('商品已發布上架！')">發布商品</button></div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="section" id="sec-orders">
+        <div class="page-header"><div class="page-h1">訂單管理</div><button class="action-btn ghost" onclick="showToast('匯出訂單 CSV')">匯出訂單</button></div>
+        <div class="order-tabs"><button class="o-tab active" onclick="switchOrderTab(this)">全部 (12)</button><button class="o-tab" onclick="switchOrderTab(this)">待處理 (3)</button><button class="o-tab" onclick="switchOrderTab(this)">配貨中 (4)</button><button class="o-tab" onclick="switchOrderTab(this)">已出貨 (3)</button><button class="o-tab" onclick="switchOrderTab(this)">已完成 (2)</button></div>
+        <div class="data-table-wrap">
+          <div class="order-row order-head"><div>訂單編號</div><div>商品明細</div><div>客戶</div><div>金額</div><div>狀態</div><div>操作</div></div>
+          <div class="order-row"><div class="order-id">#ORD-0412</div><div><div style="font-weight:500;font-size:0.83rem">Classic Runner Pro × 1</div><div style="font-size:0.72rem;color:var(--muted)">黑白 / EU42 · 今日 14:32</div></div><div>王小明</div><div style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent-light)">NT$3,980</div><div><span class="status-pill pill-ok">已出貨</span></div><div class="tbl-actions"><button class="tbl-btn2" onclick="showToast('查看訂單詳情')">查看</button></div></div>
+          <div class="order-row"><div class="order-id">#ORD-0411</div><div><div style="font-weight:500;font-size:0.83rem">Milano Derby × 1</div><div style="font-size:0.72rem;color:var(--muted)">棕色 / EU40 · 今日 12:15</div></div><div>李美華</div><div style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent-light)">NT$5,800</div><div><span class="status-pill pill-pending">待處理</span></div><div class="tbl-actions"><button class="tbl-btn2" onclick="showToast('查看訂單詳情')">查看</button><button class="tbl-btn2" onclick="showToast('訂單已標記出貨')">出貨</button></div></div>
+          <div class="order-row"><div class="order-id">#ORD-0410</div><div><div style="font-weight:500;font-size:0.83rem">Urban Boot × 2</div><div style="font-size:0.72rem;color:var(--muted)">黑色 / EU43 · 昨日 18:44</div></div><div>陳大偉</div><div style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent-light)">NT$11,600</div><div><span class="status-pill pill-process">配貨中</span></div><div class="tbl-actions"><button class="tbl-btn2">查看</button><button class="tbl-btn2" onclick="showToast('訂單已出貨')">出貨</button></div></div>
+          <div class="order-row"><div class="order-id">#ORD-0409</div><div><div style="font-weight:500;font-size:0.83rem">Summer Slide × 1</div><div style="font-size:0.72rem;color:var(--muted)">白色 / EU37 · 昨日 11:20</div></div><div>張淑芬</div><div style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent-light)">NT$1,480</div><div><span class="status-pill pill-ok">已完成</span></div><div class="tbl-actions"><button class="tbl-btn2">查看</button></div></div>
+        </div>
+      </div>
+
+      <!-- LINE INQUIRIES -->
+      <div class="section" id="sec-line">
+        <div class="page-header"><div class="page-h1">LINE 詢問管理</div><span style="font-size:0.78rem;color:var(--muted)">共 4 則詢問，2 則待回覆</span></div>
+        <div class="line-card">
+          <div class="line-card-header"><div class="line-avatar">王</div><div><div class="line-name">王小明</div><div style="font-size:0.72rem;color:var(--muted)">詢問商品：Classic Runner Pro — 黑色 / EU42</div></div><span class="line-time">今日 14:32</span><span class="status-pill pill-ok" style="margin-left:0.5rem">已回覆</span></div>
+          <div class="line-body">您好，請問 Classic Runner Pro 黑色 42 號目前有現貨嗎？想要確認一下出貨時間，因為下週需要用到。謝謝！</div>
+          <div class="line-footer"><button class="reply-btn" onclick="showToast('開啟 LINE 官方帳號管理介面')">透過 LINE 回覆</button><span style="font-size:0.75rem;color:var(--muted)">已於今日 14:45 回覆</span></div>
+        </div>
+        <div class="line-card">
+          <div class="line-card-header"><div class="line-avatar" style="background:var(--amber-dim);color:var(--amber)">李</div><div><div class="line-name">李美華</div><div style="font-size:0.72rem;color:var(--muted)">詢問商品：Milano Derby — 棕色 / EU39</div></div><span class="line-time">今日 12:15</span><span class="status-pill pill-pending" style="margin-left:0.5rem">待回覆</span></div>
+          <div class="line-body">請問這款 Milano Derby 棕色可以試穿嗎？我平常穿 39 號，但有些款式需要穿 40，想確認一下版型。另外有沒有門市可以去？</div>
+          <div class="line-footer"><button class="reply-btn" onclick="showToast('開啟 LINE 官方帳號管理介面')">透過 LINE 回覆</button><span style="font-size:0.75rem;color:var(--red)">⚠ 尚未回覆</span></div>
+        </div>
+        <div class="line-card">
+          <div class="line-card-header"><div class="line-avatar" style="background:var(--green-dim);color:var(--green)">陳</div><div><div class="line-name">陳大偉</div><div style="font-size:0.72rem;color:var(--muted)">詢問商品：Urban Boot — 黑色 / EU43</div></div><span class="line-time">昨日 18:44</span><span class="status-pill pill-ok" style="margin-left:0.5rem">已回覆</span></div>
+          <div class="line-body">Urban Boot 可以配合下週四出貨嗎？我想一次買兩雙，可以有折扣嗎？</div>
+          <div class="line-footer"><button class="reply-btn" onclick="showToast('開啟 LINE 回覆')">透過 LINE 回覆</button><span style="font-size:0.75rem;color:var(--muted)">已於昨日 19:10 回覆</span></div>
+        </div>
+        <div class="line-card">
+          <div class="line-card-header"><div class="line-avatar" style="background:var(--blue-dim);color:var(--blue)">張</div><div><div class="line-name">張淑芬</div><div style="font-size:0.72rem;color:var(--muted)">詢問商品：Summer Slide — 白色 / EU37</div></div><span class="line-time">昨日 11:20</span><span class="status-pill pill-pending" style="margin-left:0.5rem">待回覆</span></div>
+          <div class="line-body">白色的 Summer Slide 還有庫存嗎？我之前看到 37 號已經不多了，想趕快確認。</div>
+          <div class="line-footer"><button class="reply-btn" onclick="showToast('開啟 LINE 回覆')">透過 LINE 回覆</button><span style="font-size:0.75rem;color:var(--red)">⚠ 尚未回覆</span></div>
+        </div>
+      </div>
+
+      <!-- MEMBERS -->
+      <div class="section" id="sec-members">
+        <div class="page-header"><div class="page-h1">管理員帳號</div><button class="action-btn" onclick="showToast('新增管理員帳號')">＋ 新增管理員</button></div>
+        <div class="data-table-wrap" style="margin-bottom:1.5rem">
+          <table class="data-table">
+            <thead><tr><th>帳號</th><th>姓名</th><th>角色</th><th>最後登入</th><th>狀態</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:'Space Mono',monospace;font-size:0.78rem">admin</td><td>系統管理員</td><td><span class="role-tag role-super">超級管理員</span></td><td style="font-size:0.78rem;color:var(--muted)">今日 09:30</td><td><span class="status-pill pill-ok">啟用中</span></td><td><div class="tbl-actions"><button class="tbl-btn2" onclick="showToast('編輯帳號設定')">編輯</button></div></td></tr>
+              <tr><td style="font-family:'Space Mono',monospace;font-size:0.78rem">editor01</td><td>王小英</td><td><span class="role-tag role-editor">編輯者</span></td><td style="font-size:0.78rem;color:var(--muted)">昨日 14:22</td><td><span class="status-pill pill-ok">啟用中</span></td><td><div class="tbl-actions"><button class="tbl-btn2">編輯</button><button class="tbl-btn2 del" onclick="showToast('請確認後再停用帳號')">停用</button></div></td></tr>
+              <tr><td style="font-family:'Space Mono',monospace;font-size:0.78rem">editor02</td><td>陳志豪</td><td><span class="role-tag role-editor">編輯者</span></td><td style="font-size:0.78rem;color:var(--muted)">3 天前</td><td><span class="status-pill pill-ok">啟用中</span></td><td><div class="tbl-actions"><button class="tbl-btn2">編輯</button><button class="tbl-btn2 del" onclick="showToast('請確認後再停用帳號')">停用</button></div></td></tr>
+              <tr><td style="font-family:'Space Mono',monospace;font-size:0.78rem">viewer01</td><td>林美惠</td><td><span class="role-tag role-viewer">檢視者</span></td><td style="font-size:0.78rem;color:var(--muted)">一週前</td><td><span class="status-pill pill-pending">停用</span></td><td><div class="tbl-actions"><button class="tbl-btn2">編輯</button><button class="tbl-btn2" onclick="showToast('帳號已重新啟用')">啟用</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="perm-card">
+          <div style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;color:var(--muted);margin-bottom:1rem">角色權限對照</div>
+          <div class="perm-row"><span class="role-tag role-super" style="min-width:90px;justify-content:center">超級管理員</span><span style="font-size:0.82rem;color:rgba(240,237,232,0.7)">所有功能，包含帳號管理、系統設定、資料匯出</span></div>
+          <div class="perm-row"><span class="role-tag role-editor" style="min-width:90px;justify-content:center">編輯者</span><span style="font-size:0.82rem;color:rgba(240,237,232,0.7)">商品新增與編輯、訂單查看與出貨、LINE 詢問回覆</span></div>
+          <div class="perm-row"><span class="role-tag role-viewer" style="min-width:90px;justify-content:center">檢視者</span><span style="font-size:0.82rem;color:rgba(240,237,232,0.7)">僅限瀏覽報表、訂單、商品資訊，無法編輯</span></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="section" id="sec-settings">
+        <div class="page-header"><div class="page-h1">網站設定</div><button class="action-btn" onclick="showToast('設定已儲存')">儲存設定</button></div>
+        <div class="settings-grid">
+          <div class="settings-section">
+            <div class="settings-title">首頁輪播設定</div>
+            <div class="form-field" style="margin-bottom:1rem"><label class="form-label">自動播放間隔（秒）</label><input type="number" class="form-inp" value="5" min="3" max="15"></div>
+            <div class="form-field" style="margin-bottom:1rem"><label class="form-label">輪播商品數量上限</label><input type="number" class="form-inp" value="5" min="2" max="8"></div>
+            <div class="toggle-row"><div><div class="toggle-label">自動播放</div><div class="toggle-sub">開啟後輪播自動切換</div></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="toggle-row"><div><div class="toggle-label">顯示進度條</div><div class="toggle-sub">底部顯示輪播進度</div></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-title">促銷橫幅</div>
+            <div class="form-field" style="margin-bottom:1rem"><label class="form-label">橫幅文字</label><input type="text" class="form-inp" value="免運費優惠：全館滿 $2,000 免運 · 限時活動"></div>
+            <div class="toggle-row"><div><div class="toggle-label">顯示橫幅</div></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-title">LINE 整合設定</div>
+            <div class="form-field" style="margin-bottom:1rem"><label class="form-label">LINE 官方帳號 ID</label><input type="text" class="form-inp" value="@your_line_id" placeholder="@your_line_id"></div>
+            <div class="form-field" style="margin-bottom:1rem"><label class="form-label">LINE Webhook URL（選填）</label><input type="text" class="form-inp" placeholder="https://…"></div>
+            <div class="toggle-row"><div><div class="toggle-label">顯示 LINE 詢問按鈕</div></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-title">AI 辨識功能</div>
+            <div class="form-field" style="margin-bottom:1rem"><label class="form-label">Anthropic API Key</label><input type="password" class="form-inp" placeholder="sk-ant-…"></div>
+            <div class="toggle-row"><div><div class="toggle-label">啟用 AI 鞋款辨識</div><div class="toggle-sub">消費者可上傳照片搜尋相似款</div></div><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+const admins = [
+  {user:'admin',pass:'admin123',name:'系統管理員',role:'超級管理員',initials:'AD'},
+  {user:'editor01',pass:'edit123',name:'王小英',role:'編輯者',initials:'王'},
+  {user:'editor02',pass:'edit456',name:'陳志豪',role:'編輯者',initials:'陳'},
+];
+
+const products = [
+  {id:1,name:'Classic Runner Pro',brand:'SOLÉ SPORT',category:'運動',price:3980,sale:null,badge:'new',isNew:true,color:'黑白配色',sizes:['38','39','40','41','42','43','44'],soldOut:['41'],color_code:'#1a1a1a'},
+  {id:2,name:'Milano Derby',brand:'SOLÉ CLASSIC',category:'皮鞋',price:5800,sale:null,badge:'limited',isNew:true,color:'深棕色',sizes:['39','40','41','42','43','44'],soldOut:[],color_code:'#5c3a1e'},
+  {id:3,name:'Urban Boot',brand:'SOLÉ URBAN',category:'靴子',price:6800,sale:5800,badge:'sale',isNew:false,color:'消光黑',sizes:['40','41','42','43','44','45'],soldOut:['40','45'],color_code:'#2c2c2c'},
+  {id:4,name:'Summer Slide',brand:'SOLÉ CASUAL',category:'涼鞋',price:1480,sale:null,badge:null,isNew:false,color:'奶白色',sizes:['36','37','38','39','40','41'],soldOut:[],color_code:'#e8e0d0'},
+  {id:5,name:'Retro Jogger',brand:'SOLÉ SPORT',category:'運動',price:4200,sale:null,badge:'new',isNew:true,color:'復古米白',sizes:['37','38','39','40','41','42','43'],soldOut:['37'],color_code:'#c4a882'},
+  {id:6,name:'Loafer Classic',brand:'SOLÉ CLASSIC',category:'皮鞋',price:4500,sale:null,badge:null,isNew:true,color:'酒紅色',sizes:['38','39','40','41','42','43'],soldOut:[],color_code:'#6b2d2d'},
+  {id:7,name:'Desert Chukka',brand:'SOLÉ URBAN',category:'靴子',price:5200,sale:null,badge:null,isNew:false,color:'沙漠棕',sizes:['40','41','42','43','44'],soldOut:['44'],color_code:'#c4956a'},
+  {id:8,name:'Sport Sandal Pro',brand:'SOLÉ SPORT',category:'涼鞋',price:2200,sale:1800,badge:'sale',isNew:false,color:'橄欖綠',sizes:['39','40','41','42','43'],soldOut:[],color_code:'#4a5c3a'},
+];
+
+function shoeIcon(p, size=60) {
+  const c = p.color_code; const accent = p.category==='皮鞋'?'#8B7355':p.category==='靴子'?'#666':'#b5916a';
+  const h = Math.round(size*0.65);
+  if(p.category==='涼鞋') return `<svg width="${size}" height="${h}" viewBox="0 0 200 130" fill="none"><path d="M30 95 Q50 85 100 82 L160 80 Q175 79 180 87 L182 95 Q183 102 170 104 L50 106 Q33 107 30 100 Z" fill="${c}"/><path d="M70 82 L75 50 Q78 40 90 38 L110 38 Q118 38 120 50 L118 82 Z" fill="${c}"/></svg>`;
+  if(p.category==='靴子') return `<svg width="${size}" height="${h}" viewBox="0 0 200 130" fill="none"><path d="M30 95 Q50 85 90 82 L150 80 Q170 78 180 88 L182 96 Q183 103 168 105 L48 107 Q32 108 30 101 Z" fill="${c}"/><path d="M60 83 L62 30 Q64 15 80 13 L110 12 Q128 12 132 30 L136 60 L148 80 Z" fill="${c}"/></svg>`;
+  if(p.category==='皮鞋') return `<svg width="${size}" height="${h}" viewBox="0 0 200 130" fill="none"><path d="M25 93 Q45 80 95 77 L158 75 Q178 73 185 84 L187 93 Q188 101 172 103 L45 105 Q27 106 25 99 Z" fill="${c}"/><path d="M65 77 L70 42 Q73 25 90 22 L130 21 Q148 21 152 40 L155 68 Z" fill="${c}"/></svg>`;
+  return `<svg width="${size}" height="${h}" viewBox="0 0 200 130" fill="none"><path d="M28 93 Q50 80 100 77 L162 75 Q180 73 188 85 L190 94 Q191 102 175 104 L47 106 Q30 107 28 100 Z" fill="${c}"/><path d="M60 78 L64 32 Q66 15 84 13 L125 12 Q142 12 146 32 L152 65 L162 75 Z" fill="${c}"/><path d="M125 15 Q145 20 148 40 L142 38 Q138 20 125 18 Z" fill="${accent}" opacity="0.8"/></svg>`;
+}
+
+// LOGIN
+function doLogin() {
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginErr');
+  const found=admins.find(a=>a.user===u&&a.pass===p);
+  if(found){
+    err.textContent='';
+    document.getElementById('loginScreen').classList.add('hidden');
+    const app=document.getElementById('app'); app.classList.add('visible');
+    document.getElementById('sideUserAvatar').textContent=found.initials;
+    document.getElementById('sideUserName').textContent=found.name;
+    document.getElementById('sideUserRole').textContent=found.role;
+    buildChart(); renderProdTable();buildSizeToggles();
+  } else { err.textContent='帳號或密碼錯誤，請重新輸入'; }
+}
+function doLogout() {
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+['loginUser','loginPass'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>e.key==='Enter'&&doLogin()));
+
+// SECTIONS
+const sectionTitles={'dashboard':'總覽儀表板','products':'商品管理','addProduct':'新增商品','orders':'訂單管理','line':'LINE 詢問','members':'帳號管理','settings':'網站設定'};
+function showSection(name, navEl) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(`sec-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  if(navEl) navEl.classList.add('active'); else { document.querySelectorAll('.nav-item').forEach(i=>{ if(i.getAttribute('onclick')&&i.getAttribute('onclick').includes(`'${name}'`)) i.classList.add('active'); }); }
+  document.getElementById('pageTitle').textContent=sectionTitles[name]||name;
+}
+
+// CHART
+function buildChart() {
+  const thisWeek=[18,24,15,32,28,41,35];
+  const lastWeek=[12,19,22,18,24,29,31];
+  const labels=['週一','週二','週三','週四','週五','週六','週日'];
+  const maxV=Math.max(...thisWeek,...lastWeek);
+  document.getElementById('chartBars').innerHTML=labels.map((_,i)=>`
+    <div class="chart-bar-group">
+      <div style="display:flex;gap:3px;align-items:flex-end;flex:1;width:100%">
+        <div class="chart-bar secondary" style="height:${Math.round((lastWeek[i]/maxV)*130)}px;flex:1" title="上週：${lastWeek[i]}件"></div>
+        <div class="chart-bar" style="height:${Math.round((thisWeek[i]/maxV)*130)}px;flex:1" title="本週：${thisWeek[i]}件"></div>
+      </div>
+      <div class="chart-label">${labels[i]}</div>
+    </div>
+  `).join('');
+}
+
+// PRODUCTS TABLE
+let prodFilter=''; let prodCat=''; let prodStock='';
+function renderProdTable() {
+  let list=products;
+  if(prodFilter) list=list.filter(p=>p.name.includes(prodFilter)||p.brand.includes(prodFilter));
+  if(prodCat) list=list.filter(p=>p.category===prodCat);
+  if(prodStock==='ok') list=list.filter(p=>p.soldOut.length<p.sizes.length&&p.soldOut.length===0);
+  if(prodStock==='low') list=list.filter(p=>p.soldOut.length>0&&p.soldOut.length<p.sizes.length);
+  if(prodStock==='out') list=list.filter(p=>p.soldOut.length===p.sizes.length);
+  const body=document.getElementById('prodTbody');
+  if(!body) return;
+  body.innerHTML=list.map(p=>`<tr>
+    <td><div class="td-img">${shoeIcon(p,48)}</div></td>
+    <td><div class="td-name">${p.name}</div><div class="td-sub">${p.brand} · ${p.color}</div></td>
+    <td>${p.category}</td>
+    <td style="font-family:'Space Mono',monospace;font-size:0.8rem">NT$${(p.sale||p.price).toLocaleString()}${p.sale?`<br><span style="font-size:0.68rem;color:var(--muted);text-decoration:line-through">NT$${p.price.toLocaleString()}</span>`:''}</td>
+    <td>${p.badge?`<span class="badge badge-${p.badge==='new'?'new2':p.badge==='sale'?'sale2':'limited2'}">${p.badge==='new'?'新品':p.badge==='sale'?'特價':'限量'}</span>`:'-'}</td>
+    <td><span class="${p.soldOut.length===p.sizes.length?'stock-out':p.soldOut.length>0?'stock-low':'stock-ok'}">${p.soldOut.length===p.sizes.length?'售完':p.soldOut.length>0?`缺 ${p.soldOut.length} 尺`:'有貨'}</span></td>
+    <td><div class="tbl-actions"><button class="tbl-btn2" onclick="showToast('編輯：${p.name}')">編輯</button><button class="tbl-btn2 del" onclick="showToast('請確認後再刪除商品')">刪除</button></div></td>
+  </tr>`).join('');
+}
+function filterProds(v){prodFilter=v;renderProdTable();}
+function filterProdsCat(v){prodCat=v;renderProdTable();}
+function filterProdsStock(v){prodStock=v;renderProdTable();}
+
+// SIZE TOGGLES
+const allSizes=['35','36','37','38','39','40','41','42','43','44','45','46'];
+function buildSizeToggles(){
+  const el=document.getElementById('sizeToggles');
+  if(!el)return;
+  el.innerHTML=allSizes.map(s=>`<button class="size-toggle" onclick="this.classList.toggle('on')">${s}</button>`).join('');
+}
+
+// ORDER TABS
+function switchOrderTab(btn){document.querySelectorAll('.o-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');}
+
+// TOAST
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+</script>
+</body>
+</html>
